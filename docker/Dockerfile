@@ -37,7 +37,7 @@ RUN VERSION_VAL="${VERSION:-dev-$(TZ=Asia/Shanghai date '+%Y%m%d%H%M%S')}" && \
 # ================================
 # Stage 2: Build backend
 # ================================
-FROM --platform=$BUILDPLATFORM golang:1.26 AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.27 AS backend-builder
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -77,7 +77,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # ================================
 # Stage 3: Build Agent (all platforms)
 # ================================
-FROM --platform=$BUILDPLATFORM golang:1.26 AS agent-builder
+FROM --platform=$BUILDPLATFORM golang:1.27 AS agent-builder
 
 WORKDIR /app
 
@@ -86,6 +86,7 @@ COPY --from=build-info /build-info /build-info
 
 # Using Go build cache mount
 COPY go.mod go.sum ./
+RUN go env -w GOPROXY=https://goproxy.cn,direct
 RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download
 
